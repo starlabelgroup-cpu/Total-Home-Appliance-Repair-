@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Total Home Appliance Repair — one-page site; the homepage is the crawlable route. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.totalhomeappliance.com/</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/services</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/appliance-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/same-day-appliance-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/refrigerator-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/washer-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/dryer-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/oven-range-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/dishwasher-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/freezer-ice-maker-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/microwave-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/cooktop-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/garbage-disposal-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/wine-cooler-repair</loc></url>
+  <url><loc>https://www.totalhomeappliance.com/about</loc></url>
 </urlset>

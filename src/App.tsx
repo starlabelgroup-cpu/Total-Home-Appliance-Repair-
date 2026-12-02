@@ -41,13 +41,86 @@ function cityById(id?: string) {
   return CITIES.find((c) => c.id === id) ?? null
 }
 
-export default function App() {
-  const [view, setView] = useState<View>({ kind: 'hub' })
+/* ── URL routing (Google Ads landing pages, 2026-12-01) ─────────────
+   Every service view is addressable at /<service-id>-repair so an ad
+   group lands on its own page; /appliance-repair is the general door
+   (the services index) and /same-day-appliance-repair lands straight
+   on booking. Internal navigation keeps the URL in sync via
+   pushState; views with no path here (cities, city pages, track)
+   stay view-only, exactly as before. */
+const SERVICE_PATHS: Record<string, string> = Object.fromEntries(
+  SERVICES.map((sv) => [`/${sv.id}-repair`, sv.id]),
+)
 
-  const go = (v: View) => setView(v)
+function pathToView(pathname: string): View {
+  const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  if (p === '/' || p === '') return { kind: 'hub' }
+  if (p === '/services' || p === '/appliance-repair') return { kind: 'services' }
+  if (p === '/same-day-appliance-repair' || p === '/book') return { kind: 'book' }
+  if (p === '/speedy') return { kind: 'speedy' }
+  if (p === '/network-hq') return { kind: 'hq' }
+  if (p === '/about') return { kind: 'about' }
+  const svc = SERVICE_PATHS[p]
+  if (svc) return { kind: 'service', id: svc }
+  return { kind: 'hub' }
+}
+
+function viewToPath(v: View): string | null {
+  switch (v.kind) {
+    case 'hub': return '/'
+    case 'services': return '/services'
+    case 'service': return `/${v.id}-repair`
+    case 'book': return '/book'
+    case 'speedy': return '/speedy'
+    case 'hq': return '/network-hq'
+    case 'about': return '/about'
+    default: return null
+  }
+}
+
+const BASE_TITLE = 'Total Home Appliance Repair | Top Speed Appliance Network'
+const BASE_DESC = 'Total Home Appliance Repair — the residential appliance repair network of Top Speed Appliance. One hub, service pages and city pages across Broward County, all routed through Top Speed Service OS.'
+
+function applyViewMeta(v: View) {
+  let title = BASE_TITLE
+  let desc = BASE_DESC
+  if (v.kind === 'service') {
+    const sv = serviceById(v.id)
+    if (sv) {
+      title = `${sv.name} | Total Home Appliance Repair`
+      desc = `${sv.name} across Broward County — ${sv.tagline} Booked through Top Speed Service OS and confirmed by a Service Setter.`
+    }
+  } else if (v.kind === 'services') {
+    title = 'Appliance Repair Services | Total Home Appliance Repair'
+    desc = 'Refrigerator, washer, dryer, oven, dishwasher and more — every repair service in one network, booked through Top Speed Service OS.'
+  } else if (v.kind === 'book') {
+    title = 'Book a Repair | Total Home Appliance Repair'
+  } else if (v.kind === 'about') {
+    title = 'About | Total Home Appliance Repair'
+  }
+  document.title = title
+  const m = document.querySelector('meta[name="description"]')
+  if (m) m.setAttribute('content', desc)
+}
+
+export default function App() {
+  const [view, setView] = useState<View>(() => pathToView(window.location.pathname))
+
+  const go = (v: View) => {
+    setView(v)
+    const p = viewToPath(v)
+    if (p && window.location.pathname !== p) window.history.pushState({}, '', p)
+  }
+
+  useEffect(() => {
+    const onPop = () => setView(pathToView(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
+    applyViewMeta(view)
   }, [view])
 
   // Conversion tracking (2026-11-20): hold the landing page's first
