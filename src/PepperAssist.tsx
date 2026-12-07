@@ -59,7 +59,7 @@ const s: Record<string, React.CSSProperties> = {
   headTitle: { fontFamily: "'Manrope','DM Sans',sans-serif", fontWeight: 800, fontSize: '1.02rem', display: 'flex', alignItems: 'center', gap: 8 },
   headSub: { fontSize: '0.8rem', color: '#c8d8e8', marginTop: 2 },
   tabs: { display: 'flex', gap: 6, padding: '0.6rem 0.8rem 0' },
-  body: { padding: '0.85rem 0.95rem 1rem', overflowY: 'auto' },
+  body: { padding: '0.85rem 0.95rem 1rem', overflowY: 'auto', overflowX: 'hidden' },
   label: { display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--navy)', margin: '0.7rem 0 0.3rem' },
   input: {
     width: '100%', border: '1px solid var(--line)', borderRadius: 10, padding: '0.55rem 0.65rem',
@@ -76,7 +76,9 @@ const s: Record<string, React.CSSProperties> = {
   },
   err: { marginTop: 10, background: 'var(--warn-bg)', border: '1px solid #ffd9c2', color: '#7a3a10', borderRadius: 10, padding: '0.6rem 0.7rem', fontSize: '0.87rem' },
   note: { fontSize: '0.83rem', color: 'var(--muted)', marginTop: 8, lineHeight: 1.5 },
-  sumRow: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '0.34rem 0', borderBottom: '1px dashed var(--line)', fontSize: '0.9rem' },
+  sumRow: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '0.34rem 0', borderBottom: '1px dashed var(--line)', fontSize: '0.9rem', minWidth: 0 },
+  sumLabel: { color: 'var(--muted)', flex: '0 0 auto' },
+  sumValue: { minWidth: 0, textAlign: 'right' as const, overflowWrap: 'anywhere' as const, wordBreak: 'break-word' as const },
   chatLog: { display: 'flex', flexDirection: 'column', gap: 8 },
   chatRow: { display: 'flex', gap: 6, marginTop: 10 },
   send: { background: 'var(--orange)', color: '#fff', border: 0, borderRadius: 10, padding: '0 0.9rem', fontWeight: 800, cursor: 'pointer' },
@@ -126,9 +128,13 @@ export default function PepperAssist() {
         : `pa-${Date.now()}-${Math.floor(Math.random() * 1e9)}`
   }
   const logRef = useRef<HTMLDivElement | null>(null)
+  const bodyRef = useRef<HTMLDivElement | null>(null)
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [chat, open, tab])
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }, [step, tab, result])
 
   const set = (k: keyof BookingFormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -216,7 +222,7 @@ export default function PepperAssist() {
         <button type="button" style={tabStyle(tab === 'ask')} onClick={() => setTab('ask')}>Ask Speedy</button>
       </div>
 
-      <div style={s.body} ref={tab === 'ask' ? logRef : undefined}>
+      <div style={s.body} ref={tab === 'ask' ? logRef : bodyRef}>
         {tab === 'book' && !result && (
           <>
             {step === 1 && (
@@ -283,13 +289,13 @@ export default function PepperAssist() {
               <>
                 <p style={{ fontSize: '0.92rem', lineHeight: 1.55 }}>Here's your request — check it over, then confirm and I'll send it to the Service Setters.</p>
                 <div style={{ marginTop: 6 }}>
-                  <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Service</span><strong>{form.service}</strong></div>
-                  <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Problem</span><span style={{ textAlign: 'right' }}>{form.problem}</span></div>
-                  {form.appliance && <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Appliance</span><span>{form.appliance}</span></div>}
-                  <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Name</span><span>{form.name}</span></div>
-                  <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Phone</span><span>{form.phone}</span></div>
-                  <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Visit</span><span>{form.city} · {form.zip}</span></div>
-                  <div style={s.sumRow}><span style={{ color: 'var(--muted)' }}>Window</span><span>{form.window}</span></div>
+                  <div style={s.sumRow}><span style={s.sumLabel}>Service</span><strong>{form.service}</strong></div>
+                  <div style={s.sumRow}><span style={s.sumLabel}>Problem</span><span style={s.sumValue}>{form.problem}</span></div>
+                  {form.appliance && <div style={s.sumRow}><span style={s.sumLabel}>Appliance</span><span style={s.sumValue}>{form.appliance}</span></div>}
+                  <div style={s.sumRow}><span style={s.sumLabel}>Name</span><span style={s.sumValue}>{form.name}</span></div>
+                  <div style={s.sumRow}><span style={s.sumLabel}>Phone</span><span style={s.sumValue}>{form.phone}</span></div>
+                  <div style={s.sumRow}><span style={s.sumLabel}>Visit</span><span style={s.sumValue}>{form.city} · {form.zip}</span></div>
+                  <div style={s.sumRow}><span style={s.sumLabel}>Window</span><span style={s.sumValue}>{form.window}</span></div>
                 </div>
                 {error && <div style={s.err}>{error}</div>}
                 <button type="button" style={s.cta} onClick={confirmBooking} disabled={sending}>{sending ? 'Sending…' : 'Confirm — book my visit'}</button>
