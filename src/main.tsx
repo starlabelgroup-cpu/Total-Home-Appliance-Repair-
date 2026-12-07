@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import PepperAssist from './PepperAssist'
 import './styles.css'
 
 // GA4 conversion tracking: one delegated listener reports clicks on any
@@ -19,5 +20,6 @@ document.addEventListener('click', (event) => {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
+    <PepperAssist />
   </React.StrictMode>,
 )
