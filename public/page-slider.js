@@ -44,6 +44,15 @@
     '.tps-track{position:relative;flex:1 1 auto;width:32px;cursor:pointer}',
     '.tps-thumb{position:absolute;left:50%;transform:translateX(-50%);width:20px;min-height:26px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(12,22,43,.18);cursor:grab}',
     '.tps-thumb:active{cursor:grabbing;background:#fff}',
+    /* Mobile clearance (P-72 fix, Cleanout Vents pattern): on narrow
+       screens the centered rail can reach the sticky header's actions
+       on short viewports - dock it low, above the bottom floats, and
+       hide it entirely when the viewport is too short to hold it
+       clear of the header. On tall wide screens keep its top edge
+       below the brand band. */
+    '@media (max-width:760px){#tsPageSlider{top:auto;transform:none;bottom:200px;height:176px}}',
+    '@media (max-width:760px) and (max-height:640px){#tsPageSlider{display:none}}',
+    '@media (min-width:761px) and (min-height:820px){#tsPageSlider{top:max(50%,448px)}}',
     '@media (prefers-reduced-motion:reduce){.tps-rail{backdrop-filter:none;-webkit-backdrop-filter:none}}'
   ].join('\n');
 

@@ -1,11 +1,12 @@
 // ─── Total Home Appliance Repair — network data ─────────────────────────────
-// Real business facts only. No prices, hours, addresses, ratings, review
+// Real business facts only. No prices, addresses, ratings, review
 // counts, technician counts or guarantees are stated anywhere in this app.
 
 export const PHONE_DISPLAY = '954-931-7997'
 export const PHONE_TEL = 'tel:+19549317997'
 export const PHONE_SMS = 'sms:+19549317997'
 export const EMAIL = 'service@topspeedappliance.net'
+export const HOURS_DISPLAY = 'Mon–Fri 8am–7pm'
 export const SERVICE_OS_URL = 'https://topspeedserviceos.com'
 export const SERVICE_OS_BOOK_URL = 'https://topspeedserviceos.com/book'
 export const SERVICE_OS_SPEEDY_URL = 'https://topspeedserviceos.com/speedy'

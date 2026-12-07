@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  CITIES, NETWORK_STATS, TRACKING_STAGES, EMAIL, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL,
+  CITIES, NETWORK_STATS, TRACKING_STAGES, EMAIL, HOURS_DISPLAY, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL,
   SERVICES, SERVICE_OS_URL, SERVICE_OS_BOOK_URL, SERVICE_OS_SPEEDY_URL, SERVICE_OS_TRACK_URL,
   SERVICE_OS_SIGNIN_URL, SERVICE_OS_RESET_URL,
   SISTER_BRANDS, GUIDE_APPLIANCES, GUIDE_RULES,
@@ -141,6 +141,7 @@ export default function App() {
       <div className="topbar">
         <div className="topbar-in">
           <span className="tb-item"><Icon name="pin" size={14} /> Broward County, Florida — residential appliance repair network</span>
+          <span className="tb-item"><Icon name="clock" size={14} /> {HOURS_DISPLAY}</span>
           <span className="tb-item">
             Call or text <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
             <span aria-hidden>·</span>
@@ -172,12 +173,12 @@ export default function App() {
           </div>
         </div>
         <div className="mobile-nav" aria-label="Main mobile">
+          <button type="button" className={view.kind === 'book' ? 'on' : ''} onClick={() => go({ kind: 'book' })}>Book</button>
           {NAV.map((n) => (
-            <button key={n.kind} className={navOn(n.kind) ? 'on' : ''} onClick={() => go({ kind: n.kind } as View)}>
+            <button type="button" key={n.kind} className={navOn(n.kind) ? 'on' : ''} onClick={() => go({ kind: n.kind } as View)}>
               {n.label}
             </button>
           ))}
-          <button onClick={() => go({ kind: 'book' })}>Book</button>
           <a href={SERVICE_OS_SIGNIN_URL} target="_blank" rel="noreferrer">Sign in</a>
         </div>
       </header>
@@ -541,6 +542,7 @@ function Book({ serviceId, cityId, go }: { serviceId?: string; cityId?: string; 
         <div className="wrap">
           <h1>Book a repair</h1>
           <p>Send your request right here — it goes straight into Top Speed Service OS, the system the Service Setters work from. A setter confirms every job before a technician is dispatched.</p>
+          <p style={{ marginTop: '0.6rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}><Icon name="clock" size={15} /> {HOURS_DISPLAY}</p>
         </div>
       </div>
       <section className="block">
@@ -989,7 +991,10 @@ function Footer({ go }: { go: (v: View) => void }) {
           </p>
           <p style={{ marginTop: '0.8rem', fontSize: '0.9rem' }}>
             Call or text <a href={PHONE_TEL} style={{ color: '#fff', fontWeight: 700 }}>{PHONE_DISPLAY}</a><br />
-            <a href={`mailto:${EMAIL}`} style={{ color: '#fff' }}>{EMAIL}</a>
+            <a className="f-email" href={`mailto:${EMAIL}`} style={{ color: '#fff' }}>{EMAIL}</a>
+          </p>
+          <p style={{ marginTop: '0.5rem', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <Icon name="clock" size={14} /> {HOURS_DISPLAY}
           </p>
         </div>
         <div>
