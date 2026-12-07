@@ -18,5 +18,5 @@
    measurement ID (G-…) here — this slot is only for the Google Ads
    AW- conversion ID and its label. */
 
-export const GOOGLE_ADS_CONVERSION_ID = ''
-export const GOOGLE_ADS_CONVERSION_LABEL = ''
+export const GOOGLE_ADS_CONVERSION_ID = 'AW-18581230468'
+export const GOOGLE_ADS_CONVERSION_LABEL = 'tNmACP2D_8QdEISnnJxF'
