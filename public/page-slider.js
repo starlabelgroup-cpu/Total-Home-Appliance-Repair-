@@ -44,25 +44,21 @@
     '.tps-track{position:relative;flex:1 1 auto;width:32px;cursor:pointer}',
     '.tps-thumb{position:absolute;left:50%;transform:translateX(-50%);width:20px;min-height:26px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(12,22,43,.18);cursor:grab}',
     '.tps-thumb:active{cursor:grabbing;background:#fff}',
-    /* Mobile clearance (P-72 fix, Cleanout Vents pattern): on narrow
-       screens the centered rail can reach the sticky header's actions
-       on short viewports - dock it low, above the bottom floats, and
-       hide it entirely when the viewport is too short to hold it
-       clear of the header. On tall wide screens keep its top edge
-       below the brand band.
-       Second adjustment (P-82 follow-up): bottom-anchored docking
-       alone let the rail's top edge RISE into the header zone on
-       phone viewports ~641-715px tall - at scroll-top the stacked
-       header (Overdrive band + topbar + sticky header) puts the
-       Book button's bottom edge as low as ~341px, and a rail docked
-       at bottom:200px starts at H-376, inside that zone. The dock is
-       now expressed as a top position with a hard floor: the rail's
-       top edge can never sit above 372px at phone widths, on tall
-       viewports it lands exactly where bottom:200px put it, and the
-       rail hides when the viewport is too short to hold it between
-       the floor and the bottom floats. */
-    '@media (max-width:760px){#tsPageSlider{transform:none;top:max(372px,calc(100vh - 376px));bottom:auto;height:176px}}',
-    '@media (max-width:760px) and (max-height:660px){#tsPageSlider{display:none}}',
+    /* Mobile clearance (D-27, mechanism change): two positioning
+       attempts at phone width - bottom-anchored docking (P-72/P-82)
+       and a top position with a hard floor at 372px (360e4b92) -
+       both still let the rail overlap the header's Book a Repair
+       button at scroll-top on a real device (its right edge and
+       lower-right corner covered, label clipped; the City Pages
+       pill below it overlapped too). A fixed-position rail at the
+       right edge cannot be guaranteed clear of a stacked phone
+       header whose height varies by device, so at <=760px the
+       custom rail does not render at all - the native scrollbar
+       serves, and no rail element exists that could cover header
+       content at any scroll position or viewport height. Desktop
+       behaviour (centered rail, min-width:761px top rule below)
+       is unchanged. */
+    '@media (max-width:760px){#tsPageSlider{display:none}}',
     '@media (min-width:761px) and (min-height:820px){#tsPageSlider{top:max(50%,448px)}}',
     '@media (prefers-reduced-motion:reduce){.tps-rail{backdrop-filter:none;-webkit-backdrop-filter:none}}'
   ].join('\n');
