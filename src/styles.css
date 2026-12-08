@@ -107,6 +107,22 @@ nav.main button:hover, nav.main button.on { background: var(--navy-3); color: #f
 footer.site a.f-email { overflow-wrap: anywhere; }
 @media (min-width: 900px) { .mobile-nav { display: none; } }
 
+/* Phone header fit (D-27 round 2): at <=760px the header row's flex children
+   (brand block + Sign in / phone / Book buttons) could not shrink below their
+   combined min-content width, so the row overflowed the viewport and pushed
+   the Book button off the right edge; the mobile-nav pill row was likewise
+   clipped at its right end. Wrap instead of overflow: the CTA group drops to
+   its own right-aligned row when it cannot fit beside the brand, buttons keep
+   their labels on one line, and the nav pills wrap fully inside the header. */
+@media (max-width: 760px) {
+  .header-in { flex-wrap: wrap; row-gap: 0.5rem; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand > span { min-width: 0; }
+  .header-cta { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .header-cta .btn { white-space: nowrap; flex: 0 0 auto; }
+  .mobile-nav { flex-wrap: wrap; overflow-x: visible; }
+}
+
 /* ─── Layout ─────────────────────────────────────────────── */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 1rem; }
 section.block { padding: 3rem 0; }
