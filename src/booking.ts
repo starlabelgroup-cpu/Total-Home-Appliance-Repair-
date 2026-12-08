@@ -17,6 +17,10 @@
 //                   utmTerm / utmContent / gclid / fbclid / msclkid —
 //                   all optional, additive; first-touch persisted for
 //                   30 days (see firstTouchAttribution below)
+//   referralCode    optional; PT-238 capture (?c= / ?ref= share links),
+//                   uppercased — the intake schema uppercases it too;
+//                   unknown codes never block a booking (see
+//                   captureReferralCode below)
 //
 // The 201 response carries data.referenceCode — the booking reference the
 // customer uses to track the job in Service OS. The response also carries
@@ -46,6 +50,53 @@ export interface Attribution {
   gclid?: string
   fbclid?: string
   msclkid?: string
+  referralCode?: string
+}
+
+/** The session key the whole Top Speed network holds referral codes
+ *  under — the same key the flagship's attribution-capture.js writes
+ *  and the .net surface reads, so a code is honoured network-wide. */
+export const REFERRAL_CODE_SESSION_KEY = 'tsos_referral_code'
+const REFERRAL_CODE_PATTERN = /^[A-Za-z0-9_-]{4,32}$/
+
+/** PT-238 referral capture (D-25 fix, 2026-12-08) — mirrors the
+ *  flagship's attribution-capture.js: a referral code arriving on ANY
+ *  page (share links use ?c=, some surfaces use ?ref=) is held in
+ *  sessionStorage under the standard key, so the booking carries it
+ *  wherever the visitor lands. Format-validated exactly like the
+ *  flagship; held uppercased, matching the intake contract (the
+ *  guestBookingSchema uppercases referralCode, and an unknown code
+ *  never blocks a booking). With no code in the URL, the code already
+ *  held this session is returned. Best-effort throughout — a storage
+ *  failure simply means no referral attribution, never an error. */
+export function captureReferralCode(search: string): string | undefined {
+  try {
+    const params = new URLSearchParams(search)
+    const raw = params.get('c') || params.get('ref')
+    if (raw && REFERRAL_CODE_PATTERN.test(raw.trim())) {
+      const code = raw.trim().toUpperCase()
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem(REFERRAL_CODE_SESSION_KEY, code)
+        }
+      } catch {
+        // Storage unavailable — the returned code still rides this call.
+      }
+      return code
+    }
+  } catch {
+    // An unparseable query string means no new code — fall through to
+    // whatever the session already holds.
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const held = sessionStorage.getItem(REFERRAL_CODE_SESSION_KEY)
+      if (held && REFERRAL_CODE_PATTERN.test(held)) return held.toUpperCase()
+    }
+  } catch {
+    // Storage unavailable — no held code.
+  }
+  return undefined
 }
 
 /** Read the attribution parameters off a URL query string (first touch on
@@ -66,6 +117,8 @@ export function captureAttribution(search: string): Attribution {
     pick('gclid', 'gclid')
     pick('fbclid', 'fbclid')
     pick('msclkid', 'msclkid')
+    const referralCode = captureReferralCode(search)
+    if (referralCode) out.referralCode = referralCode
   } catch {
     // An unparseable query string means no attribution — never an error.
   }
@@ -109,10 +162,18 @@ function storeAttribution(attribution: Attribution, now: number): void {
 
 /** The attribution a booking should carry: the stored first touch when
  *  one is still inside its 30-day window; otherwise the current URL's
- *  parameters, which then become the stored first touch. */
+ *  parameters, which then become the stored first touch. The referral
+ *  code follows the flagship's session semantics on top of that: a
+ *  code arriving on the current URL (or already held this session)
+ *  always wins for the referralCode field, so a ?c= landing credits
+ *  the referrer even when the UTM first touch is an older visit. */
 export function firstTouchAttribution(search: string, now: number = Date.now()): Attribution {
   const stored = readStoredAttribution(now)
-  if (stored) return stored
+  if (stored) {
+    const referralCode = captureReferralCode(search)
+    if (referralCode) stored.referralCode = referralCode
+    return stored
+  }
   const fresh = captureAttribution(search)
   if (Object.keys(fresh).length > 0) storeAttribution(fresh, now)
   return fresh
@@ -162,6 +223,7 @@ export function buildBookingPayload(
   if (attribution.gclid) payload.gclid = attribution.gclid
   if (attribution.fbclid) payload.fbclid = attribution.fbclid
   if (attribution.msclkid) payload.msclkid = attribution.msclkid
+  if (attribution.referralCode) payload.referralCode = attribution.referralCode
   return payload
 }
 
