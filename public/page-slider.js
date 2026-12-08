@@ -49,9 +49,20 @@
        on short viewports - dock it low, above the bottom floats, and
        hide it entirely when the viewport is too short to hold it
        clear of the header. On tall wide screens keep its top edge
-       below the brand band. */
-    '@media (max-width:760px){#tsPageSlider{top:auto;transform:none;bottom:200px;height:176px}}',
-    '@media (max-width:760px) and (max-height:640px){#tsPageSlider{display:none}}',
+       below the brand band.
+       Second adjustment (P-82 follow-up): bottom-anchored docking
+       alone let the rail's top edge RISE into the header zone on
+       phone viewports ~641-715px tall - at scroll-top the stacked
+       header (Overdrive band + topbar + sticky header) puts the
+       Book button's bottom edge as low as ~341px, and a rail docked
+       at bottom:200px starts at H-376, inside that zone. The dock is
+       now expressed as a top position with a hard floor: the rail's
+       top edge can never sit above 372px at phone widths, on tall
+       viewports it lands exactly where bottom:200px put it, and the
+       rail hides when the viewport is too short to hold it between
+       the floor and the bottom floats. */
+    '@media (max-width:760px){#tsPageSlider{transform:none;top:max(372px,calc(100vh - 376px));bottom:auto;height:176px}}',
+    '@media (max-width:760px) and (max-height:660px){#tsPageSlider{display:none}}',
     '@media (min-width:761px) and (min-height:820px){#tsPageSlider{top:max(50%,448px)}}',
     '@media (prefers-reduced-motion:reduce){.tps-rail{backdrop-filter:none;-webkit-backdrop-filter:none}}'
   ].join('\n');
