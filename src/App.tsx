@@ -19,6 +19,7 @@ type View =
   | { kind: 'cities' }
   | { kind: 'city'; id: string }
   | { kind: 'book'; serviceId?: string; cityId?: string }
+  | { kind: 'pm' }
   | { kind: 'speedy' }
   | { kind: 'hq' }
   | { kind: 'track' }
@@ -57,6 +58,7 @@ function pathToView(pathname: string): View {
   if (p === '/' || p === '') return { kind: 'hub' }
   if (p === '/services' || p === '/appliance-repair') return { kind: 'services' }
   if (p === '/same-day-appliance-repair' || p === '/book') return { kind: 'book' }
+  if (p === '/property-managers' || p === '/property-management') return { kind: 'pm' }
   if (p === '/speedy') return { kind: 'speedy' }
   if (p === '/network-hq') return { kind: 'hq' }
   if (p === '/about') return { kind: 'about' }
@@ -71,6 +73,7 @@ function viewToPath(v: View): string | null {
     case 'services': return '/services'
     case 'service': return `/${v.id}-repair`
     case 'book': return '/book'
+    case 'pm': return '/property-managers'
     case 'speedy': return '/speedy'
     case 'hq': return '/network-hq'
     case 'about': return '/about'
@@ -95,6 +98,9 @@ function applyViewMeta(v: View) {
     desc = 'Refrigerator, washer, dryer, oven, dishwasher and more — every repair service in one network, booked through Top Speed Service OS.'
   } else if (v.kind === 'book') {
     title = 'Book a Repair | Total Home Appliance Repair'
+  } else if (v.kind === 'pm') {
+    title = 'Property Managers & HOA Appliance Repair | Total Home Appliance Repair'
+    desc = 'Appliance repair for property managers, landlords and HOAs across Broward County — $45 per-unit service call and $185 flat labor per unit, booked through Top Speed Service OS and confirmed by a Service Setter.'
   } else if (v.kind === 'about') {
     title = 'About | Total Home Appliance Repair'
   }
@@ -190,6 +196,7 @@ export default function App() {
         {view.kind === 'cities' && <Cities go={go} />}
         {view.kind === 'city' && <CityPage id={view.id} go={go} />}
         {view.kind === 'book' && <Book key={`${view.serviceId ?? ''}-${view.cityId ?? ''}`} serviceId={view.serviceId} cityId={view.cityId} go={go} />}
+        {view.kind === 'pm' && <PropertyManagers go={go} />}
         {view.kind === 'speedy' && <Speedy go={go} />}
         {view.kind === 'hq' && <HQ go={go} />}
         {view.kind === 'track' && <Track go={go} />}
@@ -656,6 +663,282 @@ function Book({ serviceId, cityId, go }: { serviceId?: string; cityId?: string; 
   )
 }
 
+/* ─── 4b. Property Managers & HOA ─────────────────────────────── */
+// The dedicated landing page for the TH — Property Managers & HOA
+// Google Ads campaign (24606661650). Property-manager economics ONLY:
+// $45 per-unit service call + $185 flat labor per unit — the approved
+// PM rate sheet. Residential pricing never appears on this page.
+// Bookings ride the exact same booking.ts intake as the rest of the
+// site (Service OS setters, Ads conversion on completion).
+
+const PM_PHONE_DISPLAY = '(844) 460-7038'
+const PM_PHONE_TEL = 'tel:+18444607038'
+
+function PropertyManagers({ go }: { go: (v: View) => void }) {
+  return (
+    <>
+      <div className="page-hero">
+        <div className="wrap">
+          <span className="pill pill-dark">For property managers · landlords · HOAs</span>
+          <h1 style={{ marginTop: '0.7rem' }}>Appliance repair for the properties you manage</h1>
+          <p>
+            One rate sheet for every unit in your portfolio — a property manager, a landlord with two doors
+            and an HOA with two hundred all pay the same per-unit numbers. Requests go into Top Speed
+            Service OS, a human Service Setter confirms each job, and every unit&rsquo;s repair is tracked
+            in one place.
+          </p>
+          <div className="hero-ctas" style={{ marginTop: '1.3rem' }}>
+            <a className="btn btn-orange" href={PM_PHONE_TEL}><Icon name="phone" size={18} /> Call {PM_PHONE_DISPLAY}</a>
+            <a className="btn btn-ghost" href="#pm-book"><Icon name="calendar" size={18} /> Book a unit service call</a>
+          </div>
+          <div className="hero-meta" style={{ marginTop: '1.1rem' }}>
+            <span><Icon name="clock" size={16} /> {HOURS_DISPLAY}</span>
+            <span><Icon name="pin" size={16} /> Broward County — all 16 network cities</span>
+            <span><Icon name="shield" size={16} /> Confirmed by a human setter — never auto-dispatched</span>
+          </div>
+        </div>
+      </div>
+
+      <section className="block">
+        <div className="wrap">
+          <span className="kicker"><Icon name="grid" size={14} /> Property-manager pricing</span>
+          <h2 className="sec-title">Two numbers. Every unit. No surprises.</h2>
+          <p className="sec-sub">The full rate sheet for managed properties fits on two cards — the same numbers the setter confirms before dispatch.</p>
+          <div className="grid grid-2 mt-lg">
+            <div className="card" style={{ cursor: 'default' }}>
+              <p style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 800, fontSize: '2rem', color: 'var(--navy)', margin: 0 }}>$45</p>
+              <h3 style={{ marginTop: '0.3rem' }}>Service call — per unit</h3>
+              <p>The visit to one unit: a technician on site, the appliance assessed, and the repair price confirmed with you before any work starts.</p>
+            </div>
+            <div className="card" style={{ cursor: 'default' }}>
+              <p style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 800, fontSize: '2rem', color: 'var(--navy)', margin: 0 }}>$185</p>
+              <h3 style={{ marginTop: '0.3rem' }}>Flat labor — per unit</h3>
+              <p>The labor to complete the repair on that unit — one flat number, the same for every appliance on this page. Any parts a repair needs are quoted and confirmed before work starts.</p>
+            </div>
+          </div>
+          <div className="notice notice-info mt-lg">
+            <Icon name="shield" size={20} />
+            <p><strong>Per unit means per unit:</strong> the rate never changes with portfolio size, and nothing is dispatched or charged from a web form alone — a Service Setter confirms the job, the unit and the price first.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="block tight" style={{ background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+        <div className="wrap">
+          <span className="kicker"><Icon name="hub" size={14} /> Who this page is for</span>
+          <h2 className="sec-title">Built for managed properties</h2>
+          <div className="grid grid-3 mt-lg">
+            <div className="card" style={{ cursor: 'default' }}>
+              <span className="ic"><Icon name="layers" size={24} /></span>
+              <h3>Management companies</h3>
+              <p>Send each unit&rsquo;s request the same way, every time — the setter works from one queue and every job carries its own tracking reference for your records.</p>
+            </div>
+            <div className="card" style={{ cursor: 'default' }}>
+              <span className="ic"><Icon name="pin" size={24} /></span>
+              <h3>Landlords</h3>
+              <p>One door or a small portfolio — name the unit and, if you prefer, the tenant contact, and the setter coordinates the window with the person who&rsquo;ll be home.</p>
+            </div>
+            <div className="card" style={{ cursor: 'default' }}>
+              <span className="ic"><Icon name="grid" size={24} /></span>
+              <h3>HOAs &amp; condo associations</h3>
+              <p>Association-managed units and common-area appliances on the same per-unit rate sheet, with a reference for every call your board can audit later.</p>
+            </div>
+          </div>
+
+          <h2 className="sec-title mt-lg" style={{ fontSize: '1.35rem' }}>How a managed-unit call works</h2>
+          <div className="steps mt-lg">
+            <div className="step"><span className="num">1</span><h3>Send the unit&rsquo;s request</h3><p>The form below — property, unit, appliance and the problem. One request per unit keeps every job&rsquo;s pricing and tracking clean.</p></div>
+            <div className="step"><span className="num">2</span><h3>A setter confirms</h3><p>A human Service Setter confirms the job, the $45 service call and the access details — with you, or with the tenant contact you name.</p></div>
+            <div className="step"><span className="num">3</span><h3>A technician is dispatched</h3><p>Only confirmed jobs go out. The technician arrives knowing the unit, the appliance and the problem.</p></div>
+            <div className="step"><span className="num">4</span><h3>You track it in Service OS</h3><p>Every unit&rsquo;s job has its own reference — follow it live in Service OS, start to finish.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="block">
+        <div className="wrap">
+          <span className="kicker"><Icon name="grid" size={14} /> Covered appliances</span>
+          <h2 className="sec-title">All ten services, at the managed-unit rate</h2>
+          <p className="sec-sub">Every service in the network is available for managed units at the same $45 service call + $185 flat labor per unit.</p>
+          <div className="grid grid-5 mt-lg">
+            {SERVICES.map((s) => (
+              <button key={s.id} className="card" onClick={() => go({ kind: 'service', id: s.id })}>
+                <span className="ic"><Icon name={s.icon} size={24} /></span>
+                <h3>{s.name.replace(' Repair', '')}</h3>
+                <p>{s.tagline}</p>
+                <span className="go">View service page <Icon name="arrow" size={15} /></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="block tight" id="pm-book" style={{ background: '#fff', borderTop: '1px solid var(--line)' }}>
+        <div className="wrap split">
+          <PmBookingForm go={go} />
+          <div className="stack">
+            <div className="card" style={{ cursor: 'default' }}>
+              <h3>What happens next</h3>
+              <ul className="checklist mt">
+                <li><Icon name="check" size={16} /> <span><strong>Your request lands in Service OS</strong> — the same queue the setters work from, tagged as a property-manager request.</span></li>
+                <li><Icon name="check" size={16} /> <span><strong>A setter calls to confirm</strong> the unit, the window and the $45 service call before dispatch.</span></li>
+                <li><Icon name="check" size={16} /> <span><strong>Track the job live</strong> with the reference you get here and the phone number on the request.</span></li>
+              </ul>
+              <div className="mt" style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <a className="btn btn-outline" href={PM_PHONE_TEL}><Icon name="phone" size={16} /> {PM_PHONE_DISPLAY}</a>
+                <button className="btn btn-outline" type="button" onClick={() => go({ kind: 'track' })}><Icon name="track" size={16} /> Track a job</button>
+              </div>
+            </div>
+            <div className="notice notice-info">
+              <Icon name="shield" size={20} />
+              <p><strong>Booking for your own home?</strong> This page carries the property-manager rate sheet. Homeowners book on the standard booking page instead.</p>
+              <div className="mt"><button className="btn btn-navy btn-sm" type="button" onClick={() => go({ kind: 'book' })}><Icon name="calendar" size={15} /> Go to the homeowner booking page</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function PmBookingForm({ go }: { go: (v: View) => void }) {
+  const [form, setForm] = useState({
+    name: '', phone: '',
+    city: '',
+    zip: '',
+    service: '',
+    appliance: '', window: 'First available',
+    problem: '',
+  })
+  const [org, setOrg] = useState('')
+  const [units, setUnits] = useState('')
+  const [phase, setPhase] = useState<BookPhase>({ kind: 'form' })
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (phase.kind === 'sending') return
+    // The PM context rides in the issue text, the same way the standard
+    // form carries brand/model notes — the intake payload shape (and
+    // the setter's queue) stay exactly the site's standard contract.
+    const bits = ['Property manager / landlord / HOA service request']
+    if (org.trim()) bits.push(`Organization: ${org.trim()}`)
+    if (units.trim()) bits.push(`Units at property: ${units.trim()}`)
+    const payloadForm = { ...form, problem: `${bits.join(' · ')} — ${form.problem.trim()}` }
+    const problem = validateBookingForm(payloadForm)
+    if (problem) {
+      setPhase({ kind: 'error', message: problem })
+      return
+    }
+    const payload = buildBookingPayload(
+      payloadForm,
+      firstTouchAttribution(window.location.search),
+      window.location.href.split('#')[0],
+    )
+    if (!payload) {
+      setPhase({ kind: 'error', message: 'Please check the form and try again.' })
+      return
+    }
+    setPhase({ kind: 'sending' })
+    try {
+      const result = await submitBooking(payload)
+      // Same Ads conversion as every booking on this site — the booking
+      // reference is the transaction ID.
+      fireGoogleAdsConversion(result.referenceCode)
+      setPhase({ kind: 'done', result })
+    } catch (err) {
+      setPhase({
+        kind: 'error',
+        message: err instanceof Error ? err.message : 'Your request did not go through — nothing was submitted.',
+      })
+    }
+  }
+
+  const result = phase.kind === 'done' ? phase.result : null
+  const outOfArea = result?.areaStatus === 'OUT_OF_AREA'
+
+  if (result) {
+    return (
+      <div className="form-card">
+        <span className={`pill ${outOfArea ? 'pill-demo' : 'pill-live'}`}>{outOfArea ? 'Request saved' : 'Booking received'}</span>
+        <h2 style={{ color: 'var(--navy)', fontSize: '1.2rem', marginTop: '0.7rem' }}>
+          {outOfArea ? 'That address is outside our current service area' : 'Request received — thank you'}
+        </h2>
+        {result.areaMessage ? (
+          <p style={{ color: 'var(--muted)', fontSize: '0.95rem', margin: '0.4rem 0 1rem' }}>{result.areaMessage}</p>
+        ) : (
+          <p style={{ color: 'var(--muted)', fontSize: '0.95rem', margin: '0.4rem 0 1rem' }}>
+            Your {result.appliance} request in {result.city} is in the Service OS queue as a property-manager
+            request. A Service Setter will call the number you gave to confirm the unit, the window and the
+            $45 service call before dispatch.
+          </p>
+        )}
+        <p style={{ color: 'var(--muted)', fontSize: '0.9rem', margin: 0 }}>{outOfArea ? 'Your reference:' : 'Your booking reference:'}</p>
+        <p style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 800, fontSize: '1.6rem', color: 'var(--navy)', margin: '0.2rem 0 1rem' }}>{result.referenceCode}</p>
+        <ul className="checklist">
+          <li><Icon name="check" size={16} /> <span>Keep the reference — with your phone number, it opens live tracking in Service OS.</span></li>
+          <li><Icon name="phone" size={16} /> <span>Watch for the setter&rsquo;s call to confirm your {result.preferredWindow ? result.preferredWindow.toLowerCase() : 'preferred'} window.</span></li>
+        </ul>
+        <div className="mt" style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <a className="btn btn-orange" href={SERVICE_OS_TRACK_URL} target="_blank" rel="noreferrer"><Icon name="track" size={16} /> Track your job in Service OS</a>
+          <a className="btn btn-outline" href={PM_PHONE_TEL}><Icon name="phone" size={16} /> {PM_PHONE_DISPLAY}</a>
+          <button className="btn btn-outline" type="button" onClick={() => setPhase({ kind: 'form' })}>Book another unit</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <form className="form-card" onSubmit={onSubmit}>
+      <h2 style={{ color: 'var(--navy)', fontSize: '1.2rem' }}>Book a unit service call</h2>
+      <p style={{ color: 'var(--muted)', fontSize: '0.92rem', margin: '0.3rem 0 1.1rem' }}>
+        $45 service call per unit — this form submits the unit&rsquo;s real request to Top Speed Service OS,
+        and your booking reference appears right here when it lands with the setters.
+      </p>
+      <div className="form-grid">
+        <label className="f">Your name<input required value={form.name} onChange={set('name')} placeholder="Full name" /></label>
+        <label className="f">Phone (call/text)<input required value={form.phone} onChange={set('phone')} placeholder="Best number for the setter" /></label>
+        <label className="f">Company / community (optional)<input value={org} onChange={(e) => setOrg(e.target.value)} placeholder="Management company, landlord or HOA name" /></label>
+        <label className="f">Units at this property (optional)<input value={units} onChange={(e) => setUnits(e.target.value)} placeholder="e.g. 24" inputMode="numeric" /></label>
+        <label className="f">City
+          <select required value={form.city} onChange={set('city')}>
+            <option value="">Select the unit&rsquo;s city…</option>
+            {CITIES.map((c) => <option key={c.id} value={c.name}>{c.name}{c.core ? ' (core)' : ''}</option>)}
+          </select>
+        </label>
+        <label className="f">ZIP code<input required value={form.zip} onChange={set('zip')} placeholder="5-digit ZIP" inputMode="numeric" maxLength={5} /></label>
+        <label className="f">Service
+          <select required value={form.service} onChange={set('service')}>
+            <option value="">Select a service…</option>
+            {SERVICES.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+          </select>
+        </label>
+        <label className="f">Appliance (brand / model if known)<input value={form.appliance} onChange={set('appliance')} placeholder="e.g. Samsung French-door fridge" /></label>
+        <label className="f">Preferred window
+          <select value={form.window} onChange={set('window')}>
+            <option>First available</option>
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+          </select>
+        </label>
+        <label className="f full">What&rsquo;s the problem?<textarea required rows={4} value={form.problem} onChange={set('problem')} placeholder="Unit number, the symptom, and a tenant contact if the setter should call the tenant directly…" /></label>
+      </div>
+      {phase.kind === 'error' && (
+        <div className="notice notice-warn mt">
+          <Icon name="alert" size={20} />
+          <p><strong>{phase.message}</strong> You can also call {PM_PHONE_DISPLAY} and a setter will book the unit in.</p>
+        </div>
+      )}
+      <button className="btn btn-orange mt" type="submit" disabled={phase.kind === 'sending'}>
+        <Icon name="calendar" size={17} /> {phase.kind === 'sending' ? 'Sending to Service OS…' : 'Submit the unit’s service request'}
+      </button>
+    </form>
+  )
+}
+
 /* ─── 5. Speedy ───────────────────────────────────────────────── */
 
 function Speedy({ go }: { go: (v: View) => void }) {
@@ -1015,6 +1298,7 @@ function Footer({ go }: { go: (v: View) => void }) {
           <h4>Network</h4>
           <ul>
             <li><button onClick={() => go({ kind: 'book' })}>Book a repair</button></li>
+            <li><button onClick={() => go({ kind: 'pm' })}>Property Managers & HOA</button></li>
             <li><button onClick={() => go({ kind: 'speedy' })}>Speedy</button></li>
             <li><button onClick={() => go({ kind: 'track' })}>Track a job</button></li>
             <li><button onClick={() => go({ kind: 'hq' })}>Network HQ</button></li>
