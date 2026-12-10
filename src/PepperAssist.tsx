@@ -40,16 +40,16 @@ interface ChatMsg {
 
 const s: Record<string, React.CSSProperties> = {
   launcher: {
-    position: 'fixed', right: 16, bottom: 16, zIndex: 300,
+    position: 'fixed', right: 10, bottom: 10, zIndex: 300,
     display: 'inline-flex', alignItems: 'center', gap: 9,
     background: 'var(--navy)', color: '#fff', border: '1px solid rgba(255,255,255,0.18)',
-    borderRadius: 999, padding: '0.72rem 1.05rem', fontWeight: 700, fontSize: '0.95rem',
+    borderRadius: 999, padding: '0.58rem 0.85rem', fontWeight: 700, fontSize: '0.88rem',
     boxShadow: '0 10px 30px rgba(4,15,28,0.4)', cursor: 'pointer',
   },
   launcherDot: { width: 9, height: 9, borderRadius: 999, background: 'var(--orange)', flex: '0 0 auto' },
   panel: {
-    position: 'fixed', right: 16, bottom: 16, zIndex: 300,
-    width: 'min(392px, calc(100vw - 32px))', maxHeight: 'min(calc(100dvh - 32px), 640px)', boxSizing: 'border-box',
+    position: 'fixed', right: 12, left: 12, top: 12, bottom: 12, zIndex: 300,
+    width: 'auto', maxWidth: 392, marginLeft: 'auto', maxHeight: 'calc(100dvh - 24px)', boxSizing: 'border-box',
     display: 'flex', flexDirection: 'column',
     background: 'var(--card)', color: 'var(--ink)', borderRadius: 18,
     border: '1px solid var(--line)', boxShadow: '0 24px 60px rgba(4,15,28,0.45)',
