@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   CITIES, NETWORK_STATS, TRACKING_STAGES, EMAIL, HOURS_DISPLAY, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL,
-  SERVICES, SERVICE_OS_URL, SERVICE_OS_BOOK_URL, SERVICE_OS_SPEEDY_URL, SERVICE_OS_TRACK_URL,
+  SERVICES, REFERRAL_URL, SERVICE_OS_URL, SERVICE_OS_BOOK_URL, SERVICE_OS_SPEEDY_URL, SERVICE_OS_TRACK_URL,
   SERVICE_OS_SIGNIN_URL, SERVICE_OS_RESET_URL,
   SISTER_BRANDS, GUIDE_APPLIANCES, GUIDE_RULES,
 } from './data'
@@ -240,6 +240,43 @@ function RoutingDiagram() {
 
 /* ─── 1. Network Hub ──────────────────────────────────────────── */
 
+/* ─── Residential price anchor + Refer & Earn (D-63 / D-64) ──── */
+// Residential homes only — the locked Top Speed card. Property-
+// manager and commercial work never carries these figures; the PM
+// page keeps its own $45/$185 card and commercial is quoted.
+
+function ResidentialPriceAnchor() {
+  return (
+    <div className="card" style={{ cursor: 'default' }}>
+      <h3 style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><Icon name="shield" size={20} /> Residential pricing — up front, before you book</h3>
+      <ul className="checklist mt">
+        <li><Icon name="check" size={16} /> <span><strong>$99 diagnostic</strong> per visit, <strong>credited toward your repair</strong> when you go ahead.</span></li>
+        <li><Icon name="check" size={16} /> <span><strong>$210 flat labor</strong> for the repair — parts are separate and quoted before any work begins.</span></li>
+        <li><Icon name="check" size={16} /> <span><strong>90-day parts &amp; labor warranty</strong> on the repair.</span></li>
+        <li><Icon name="check" size={16} /> <span>Service hours <strong>Mon–Fri, 8am–7pm</strong>. A human Service Setter confirms your job, window and pricing before dispatch.</span></li>
+      </ul>
+      <p style={{ marginTop: '0.7rem', fontSize: '0.88rem' }}>These are residential home rates. Property managers and commercial accounts are priced on their own terms — see the Property Managers &amp; HOA page.</p>
+    </div>
+  )
+}
+
+function ReferEarn() {
+  return (
+    <div className="card" style={{ cursor: 'default' }}>
+      <h3 style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><Icon name="route" size={20} /> Refer &amp; Earn — you both save $25</h3>
+      <p style={{ marginTop: '0.4rem' }}>
+        Know a neighbour with a broken appliance? Refer them to Top Speed and you each get <strong>$25</strong> when
+        their repair is completed. Refer more, earn more per completed referral: <strong>$35</strong> each for
+        referrals 5–9 and <strong>$50</strong> each from referral 10 on — plus a <strong>$100 bonus at 10</strong> completed
+        referrals and <strong>$250 at 25</strong>. Credits are good for <strong>12 months</strong>.
+      </p>
+      <div className="mt" style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+        <a className="btn btn-orange btn-sm" href={REFERRAL_URL} target="_blank" rel="noreferrer">Start referring <Icon name="arrow" size={15} /></a>
+      </div>
+    </div>
+  )
+}
+
 function Hub({ go }: { go: (v: View) => void }) {
   return (
     <>
@@ -320,8 +357,14 @@ function Hub({ go }: { go: (v: View) => void }) {
           </div>
           <div className="notice notice-info mt-lg">
             <Icon name="shield" size={20} />
-            <p><strong>Straight talk on pricing:</strong> this site lists no prices. Your price is confirmed when you book through Service OS, before any work starts — nothing is dispatched or charged from a web form alone.</p>
+            <p><strong>Straight talk on residential pricing:</strong> $99 diagnostic credited toward your repair, $210 flat labor, parts separate, 90-day parts &amp; labor warranty, Mon–Fri 8am–7pm. Your job is confirmed by a setter before any work starts — nothing is dispatched or charged from a web form alone.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="block tight">
+        <div className="wrap">
+          <ReferEarn />
         </div>
       </section>
     </>
@@ -582,6 +625,8 @@ function Book({ serviceId, cityId, go }: { serviceId?: string; cityId?: string; 
               </div>
             </div>
           ) : (
+            <div className="stack">
+            <ResidentialPriceAnchor />
             <form className="form-card" onSubmit={onSubmit}>
               <h2 style={{ color: 'var(--navy)', fontSize: '1.2rem' }}>Booking form</h2>
               <p style={{ color: 'var(--muted)', fontSize: '0.92rem', margin: '0.3rem 0 1.1rem' }}>
@@ -625,6 +670,7 @@ function Book({ serviceId, cityId, go }: { serviceId?: string; cityId?: string; 
                 <Icon name="calendar" size={17} /> {phase.kind === 'sending' ? 'Sending to Service OS…' : 'Submit my booking request'}
               </button>
             </form>
+            </div>
           )}
 
           <div className="stack">
@@ -652,10 +698,7 @@ function Book({ serviceId, cityId, go }: { serviceId?: string; cityId?: string; 
                 <a className="btn btn-outline btn-sm" href={SERVICE_OS_SPEEDY_URL} target="_blank" rel="noreferrer"><Icon name="chat" size={16} /> Talk to Speedy</a>
               </div>
             </div>
-            <div className="notice notice-info">
-              <Icon name="shield" size={20} />
-              <p><strong>No prices on this site — on purpose.</strong> Pricing is confirmed when you book through Service OS, before any work begins.</p>
-            </div>
+            <ReferEarn />
           </div>
         </div>
       </section>
@@ -1298,6 +1341,7 @@ function Footer({ go }: { go: (v: View) => void }) {
           <h4>Network</h4>
           <ul>
             <li><button onClick={() => go({ kind: 'book' })}>Book a repair</button></li>
+            <li><a href={REFERRAL_URL} target="_blank" rel="noreferrer">Refer &amp; Earn — you both save $25</a></li>
             <li><button onClick={() => go({ kind: 'pm' })}>Property Managers & HOA</button></li>
             <li><button onClick={() => go({ kind: 'speedy' })}>Speedy</button></li>
             <li><button onClick={() => go({ kind: 'track' })}>Track a job</button></li>
