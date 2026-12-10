@@ -13,6 +13,13 @@
 //   • Ask — a live chat with Speedy, the network's AI assistant, on the
 //     Service OS chat endpoint; the booking path stays one tap away.
 //
+// Voice (PT-441, Ramone "Fix mic permanently" 2026-12-10): the Ask tab
+// carries a mic — this panel previously had none. It follows the network
+// never-silent standard: permission pre-check, a visible listening state,
+// live interim transcript in the composer (voice never sends on its own),
+// one calm message per recognition error, a no-speech timeout, and abort
+// cleanup on stop / tab switch / panel close / unmount.
+//
 // Behaviour rules (network standard): never auto-opens, no pop-up loops —
 // the launcher is a quiet pill; a human Service Setter still confirms
 // every booking; hours stated plainly (Mon–Fri 8am–7pm).
@@ -82,6 +89,9 @@ const s: Record<string, React.CSSProperties> = {
   chatLog: { display: 'flex', flexDirection: 'column', gap: 8 },
   chatRow: { display: 'flex', gap: 6, marginTop: 10 },
   send: { background: 'var(--orange)', color: '#fff', border: 0, borderRadius: 10, padding: '0 0.9rem', fontWeight: 800, cursor: 'pointer' },
+  mic: { background: '#fff', color: 'var(--navy)', border: '1px solid var(--line)', borderRadius: 10, padding: '0 0.65rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
+  micOn: { background: '#fdecec', color: '#c01419', border: '1px solid #f3b8b8', borderRadius: 10, padding: '0 0.65rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
+  voiceNote: { fontSize: '0.83rem', color: 'var(--navy)', marginTop: 8, lineHeight: 1.5, background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 10, padding: '0.5rem 0.65rem' },
   ref: { fontFamily: "'Manrope',sans-serif", fontWeight: 800, color: 'var(--navy)', fontSize: '1.05rem' },
 }
 
@@ -120,6 +130,13 @@ export default function PepperAssist() {
   ])
   const [chatInput, setChatInput] = useState('')
   const [chatBusy, setChatBusy] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [voiceNote, setVoiceNote] = useState('')
+  const recRef = useRef<any>(null)
+  const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const voiceBaseRef = useRef('')
+  const voiceHeardRef = useRef(false)
+  const voiceSettledRef = useRef(true)
   const sessionRef = useRef<string>('')
   if (!sessionRef.current) {
     sessionRef.current =
@@ -166,6 +183,146 @@ export default function PepperAssist() {
       setSending(false)
     }
   }
+
+  // ── Voice — never silent ──────────────────────────────────────────────
+  const VOICE_BLOCKED =
+    'The microphone is blocked for this site. Tap the lock icon in the address bar, set Microphone to Allow for this site, then tap the mic again — or just type, that always works.'
+
+  const clearVoiceTimer = () => {
+    if (voiceTimerRef.current) {
+      clearTimeout(voiceTimerRef.current)
+      voiceTimerRef.current = null
+    }
+  }
+
+  // Abort cleanup: stop the recognizer and timers without a message of
+  // its own — callers that owe the customer an explanation set it first.
+  const abortVoice = () => {
+    clearVoiceTimer()
+    voiceSettledRef.current = true
+    const rec = recRef.current
+    recRef.current = null
+    if (rec) {
+      rec.onresult = null
+      rec.onerror = null
+      rec.onend = null
+      try { rec.abort() } catch { /* already stopped */ }
+    }
+    setListening(false)
+  }
+
+  // Leaving the Ask tab, closing the panel, or unmounting must never
+  // leave a live microphone behind.
+  useEffect(() => {
+    if (!open || tab !== 'ask') abortVoice()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, tab])
+  useEffect(() => () => abortVoice(), []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const voiceErrorMessage = (err: string): string => {
+    if (err === 'not-allowed' || err === 'service-not-allowed') return VOICE_BLOCKED
+    if (err === 'audio-capture')
+      return "I couldn't reach a microphone on this device. Check that one is connected and not being used by another app — or type instead, that always works."
+    if (err === 'network')
+      return 'Voice needs a connection to the speech service. Check your signal and try again — or type instead, that always works.'
+    if (err === 'no-speech')
+      return "I didn't hear anything that time. Tap the mic and try again — typing always works too."
+    if (err === 'language-not-supported')
+      return "Voice isn't available in this language on this browser — type instead, and I'll help the same way."
+    return 'Voice hit a snag just now. You can type instead — that always works.'
+  }
+
+  const startVoice = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SR) {
+      setVoiceNote(
+        "Voice isn't available on this browser — you can type instead, and I'll help the same way. (Voice works in Chrome on desktop and Android.) If this page is open inside another app, opening it in Chrome makes voice work.",
+      )
+      return
+    }
+    const rec = new SR()
+    recRef.current = rec
+    voiceBaseRef.current = chatInput.replace(/\s+$/, '')
+    voiceHeardRef.current = false
+    voiceSettledRef.current = false
+    rec.lang = 'en-US'
+    rec.interimResults = true
+    rec.maxAlternatives = 1
+    rec.onresult = (e: any) => {
+      voiceHeardRef.current = true
+      clearVoiceTimer()
+      let fin = ''
+      let interim = ''
+      for (let i = 0; i < e.results.length; i++) {
+        if (e.results[i].isFinal) fin += e.results[i][0].transcript
+        else interim += e.results[i][0].transcript
+      }
+      const base = voiceBaseRef.current
+      setChatInput((base ? base + ' ' : '') + fin + interim)
+    }
+    rec.onerror = (e: any) => {
+      const err = (e && e.error) || ''
+      const wasSettled = voiceSettledRef.current
+      abortVoice()
+      // 'aborted' after our own stop/timeout already carries its message.
+      if (!wasSettled && err !== 'aborted') setVoiceNote(voiceErrorMessage(err))
+      else if (!wasSettled) setVoiceNote('Voice stopped before I heard anything. Tap the mic to try again — or type instead.')
+    }
+    rec.onend = () => {
+      const wasSettled = voiceSettledRef.current
+      abortVoice()
+      if (!wasSettled && !voiceHeardRef.current)
+        setVoiceNote("I didn't hear anything that time. Tap the mic and try again — typing always works too.")
+      else if (!wasSettled) setVoiceNote('Got it — check the text above, edit if you like, then tap Send.')
+    }
+    try {
+      rec.start()
+    } catch {
+      abortVoice()
+      setVoiceNote('Voice could not start just now. Tap the mic to try again — or type instead, that always works.')
+      return
+    }
+    setListening(true)
+    setVoiceNote('Listening… speak now, then tap the mic again to stop. Your words land in the box — nothing sends until you tap Send.')
+    // No-speech timeout: some browsers never fire no-speech, so silence
+    // gets its own deadline instead of a mic that hangs forever.
+    clearVoiceTimer()
+    voiceTimerRef.current = setTimeout(() => {
+      if (!voiceHeardRef.current) {
+        abortVoice()
+        setVoiceNote("I didn't hear anything that time. Tap the mic and try again — typing always works too.")
+      }
+    }, 8000)
+  }
+
+  const toggleMic = async () => {
+    if (listening) {
+      abortVoice()
+      setVoiceNote(
+        voiceHeardRef.current
+          ? 'Stopped — check the text above, edit if you like, then tap Send.'
+          : 'Stopped. Tap the mic when you are ready to talk — or type instead.',
+      )
+      return
+    }
+    // Permissions pre-check: a denied mic explains itself up front
+    // instead of failing silently after the tap.
+    try {
+      const perms: any = (navigator as any).permissions
+      if (perms && typeof perms.query === 'function') {
+        const st = await perms.query({ name: 'microphone' })
+        if (st && st.state === 'denied') {
+          setVoiceNote(VOICE_BLOCKED)
+          return
+        }
+      }
+    } catch {
+      // Some browsers reject the microphone query — fall through and let
+      // recognition itself ask; its errors are all surfaced above.
+    }
+    startVoice()
+  }
+
 
   const sendChat = async () => {
     const text = chatInput.trim()
@@ -337,8 +494,19 @@ export default function PepperAssist() {
                 placeholder="Ask about a symptom or service…"
                 aria-label="Message Speedy"
               />
+              <button
+                type="button"
+                style={listening ? s.micOn : s.mic}
+                onClick={() => void toggleMic()}
+                aria-pressed={listening}
+                aria-label={listening ? 'Stop voice input' : 'Speak to Speedy instead of typing'}
+                title={listening ? 'Listening — tap to stop' : 'Speak instead of typing'}
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>
+              </button>
               <button type="button" style={s.send} onClick={() => void sendChat()} disabled={chatBusy}>Send</button>
             </div>
+            {voiceNote && <p style={s.voiceNote} role="status" aria-live="polite">{voiceNote}</p>}
             <p style={s.note}>Speedy answers from the network's real knowledge. Ready to book? The “Book a repair” tab walks you through it in about a minute.</p>
           </>
         )}
