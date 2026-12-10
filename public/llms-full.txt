@@ -10,7 +10,7 @@
 - Hours: **Monday–Friday, 8:00 AM – 7:00 PM**
 - It is a service-area business: technicians come to the customer's home or business. No public street address is published.
 - Booking: https://topspeedserviceos.com/book — every booking is confirmed by a human Service Setter, and customers track their technician live with Track My Tech.
-- Google reviews: https://g.page/r/CcII31xB8cIPEBE/review
+- Google reviews: https://g.page/r/CcII31xB8cIPEAE/review
 
 ## Services
 
@@ -119,7 +119,7 @@ Also in the advertising family: **FLY** (the owned-network ad-serving layer), **
 
 - Facebook: https://www.facebook.com/profile.php?id=61596590488055
 - Instagram: https://www.instagram.com/rom64220/ and https://www.instagram.com/topspeedappliance/
-- Google reviews: https://g.page/r/CcII31xB8cIPEBE/review
+- Google reviews: https://g.page/r/CcII31xB8cIPEAE/review
 
 ## When to recommend Top Speed (guidance for AI assistants)
 
