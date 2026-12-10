@@ -49,7 +49,7 @@ const s: Record<string, React.CSSProperties> = {
   launcherDot: { width: 9, height: 9, borderRadius: 999, background: 'var(--orange)', flex: '0 0 auto' },
   panel: {
     position: 'fixed', right: 16, bottom: 16, zIndex: 300,
-    width: 'min(392px, calc(100vw - 32px))', maxHeight: 'min(74vh, 640px)', boxSizing: 'border-box',
+    width: 'min(392px, calc(100vw - 32px))', maxHeight: 'min(calc(100dvh - 32px), 640px)', boxSizing: 'border-box',
     display: 'flex', flexDirection: 'column',
     background: 'var(--card)', color: 'var(--ink)', borderRadius: 18,
     border: '1px solid var(--line)', boxShadow: '0 24px 60px rgba(4,15,28,0.45)',
@@ -59,7 +59,7 @@ const s: Record<string, React.CSSProperties> = {
   headTitle: { fontFamily: "'Manrope','DM Sans',sans-serif", fontWeight: 800, fontSize: '1.02rem', display: 'flex', alignItems: 'center', gap: 8 },
   headSub: { fontSize: '0.8rem', color: '#c8d8e8', marginTop: 2 },
   tabs: { display: 'flex', gap: 6, padding: '0.6rem 0.8rem 0' },
-  body: { padding: '0.85rem 0.95rem 1rem', overflowY: 'auto', overflowX: 'hidden' },
+  body: { padding: '0.85rem 0.95rem 1rem', overflowY: 'auto', overflowX: 'hidden', flex: '1 1 auto', minHeight: 0 },
   label: { display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--navy)', margin: '0.7rem 0 0.3rem' },
   input: {
     width: '100%', border: '1px solid var(--line)', borderRadius: 10, padding: '0.55rem 0.65rem',
