@@ -1342,6 +1342,7 @@ function Footer({ go }: { go: (v: View) => void }) {
           <ul>
             <li><button onClick={() => go({ kind: 'book' })}>Book a repair</button></li>
             <li><a href={REFERRAL_URL} target="_blank" rel="noreferrer">Refer &amp; Earn — you both save $25</a></li>
+            <li><a href="https://topspeedserviceos.com/jobs?utm_source=totalhomeappliance&utm_medium=footer&utm_campaign=jobs-os" target="_blank" rel="noreferrer">Jobs — we're hiring</a></li>
             <li><button onClick={() => go({ kind: 'pm' })}>Property Managers & HOA</button></li>
             <li><button onClick={() => go({ kind: 'speedy' })}>Speedy</button></li>
             <li><button onClick={() => go({ kind: 'track' })}>Track a job</button></li>
