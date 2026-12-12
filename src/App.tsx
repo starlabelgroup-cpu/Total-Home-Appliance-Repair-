@@ -1342,7 +1342,7 @@ function Footer({ go }: { go: (v: View) => void }) {
           <ul>
             <li><button onClick={() => go({ kind: 'book' })}>Book a repair</button></li>
             <li><a href={REFERRAL_URL} target="_blank" rel="noreferrer">Refer &amp; Earn — you both save $25</a></li>
-            <li><a href="https://topspeedserviceos.com/jobs?utm_source=totalhomeappliance&utm_medium=footer&utm_campaign=jobs-os" target="_blank" rel="noreferrer">Jobs — we're hiring</a></li>
+            <li><a href="https://topspeedserviceos.com/jobs?utm_source=totalhomeappliance&utm_medium=footer&utm_campaign=jobs-os" target="_blank" rel="noreferrer" aria-label="Jobs at Top Speed — view openings and apply" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, maxWidth: '100%', boxSizing: 'border-box', padding: '6px 12px', marginTop: 6, border: '1px solid #ffb287', borderRadius: 999, background: 'rgba(255,178,135,0.10)', fontWeight: 800, lineHeight: 1.2, textDecoration: 'none' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffb287" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ flex: 'none' }}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" /></svg><span>Jobs — we're hiring</span></a></li>
             <li><button onClick={() => go({ kind: 'pm' })}>Property Managers & HOA</button></li>
             <li><button onClick={() => go({ kind: 'speedy' })}>Speedy</button></li>
             <li><button onClick={() => go({ kind: 'track' })}>Track a job</button></li>
