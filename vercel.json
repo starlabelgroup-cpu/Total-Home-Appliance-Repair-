@@ -32,7 +32,79 @@
   ],
   "rewrites": [
     {
-      "source": "/((?:services|appliance-repair|same-day-appliance-repair|book|property-managers|property-management|speedy|network-hq|about|(?:refrigerator|washer|dryer|oven-range|dishwasher|freezer-ice-maker|microwave|cooktop|garbage-disposal|wine-cooler)-repair))/?",
+      "source": "/services",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/appliance-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/same-day-appliance-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/book",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/property-managers",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/property-management",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/speedy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/network-hq",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/refrigerator-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/washer-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dryer-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/oven-range-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dishwasher-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/freezer-ice-maker-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/microwave-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cooktop-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/garbage-disposal-repair",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/wine-cooler-repair",
       "destination": "/index.html"
     }
   ]
