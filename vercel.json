@@ -22,13 +22,17 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(self), microphone=(self), geolocation=(self)"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; media-src 'self' data: blob: https:; frame-src https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'"
         }
       ]
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?:services|appliance-repair|same-day-appliance-repair|book|property-managers|property-management|speedy|network-hq|about|(?:refrigerator|washer|dryer|oven-range|dishwasher|freezer-ice-maker|microwave|cooktop|garbage-disposal|wine-cooler)-repair))/?",
       "destination": "/index.html"
     }
   ]
