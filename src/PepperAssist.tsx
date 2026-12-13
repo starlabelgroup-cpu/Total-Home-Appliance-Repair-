@@ -363,8 +363,8 @@ export default function PepperAssist() {
   }
 
   return (
-    <div style={s.panel} role="dialog" aria-label="Pepper Assist">
-      <div style={s.head}>
+    <div className="pa-panel" style={s.panel} role="dialog" aria-label="Pepper Assist">
+      <div className="pa-head" style={s.head}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={s.headTitle}><Icon name="speedy" size={19} /> Pepper Assist</div>
@@ -374,12 +374,12 @@ export default function PepperAssist() {
         </div>
       </div>
 
-      <div style={s.tabs}>
+      <div className="pa-tabs" style={s.tabs}>
         <button type="button" style={tabStyle(tab === 'book')} onClick={() => setTab('book')}>Book a repair</button>
         <button type="button" style={tabStyle(tab === 'ask')} onClick={() => setTab('ask')}>Ask Speedy</button>
       </div>
 
-      <div style={s.body} ref={tab === 'ask' ? logRef : bodyRef}>
+      <div className="pa-body" style={s.body} ref={tab === 'ask' ? logRef : bodyRef}>
         {tab === 'book' && !result && (
           <>
             {step === 1 && (
@@ -400,7 +400,7 @@ export default function PepperAssist() {
                   <input style={{ ...s.input, marginTop: 4 }} value={form.appliance} onChange={set('appliance')} placeholder="e.g. Samsung French-door fridge" />
                 </label>
                 {error && <div style={s.err}>{error}</div>}
-                <button type="button" style={s.cta} onClick={() => {
+                <button type="button" className="pa-cta" style={s.cta} onClick={() => {
                   if (!form.service) { setError('Please choose the service you need.'); return }
                   if (form.problem.trim().length < 3) { setError('A sentence about the problem helps the tech bring the right parts.'); return }
                   setError(''); setStep(2)
@@ -433,7 +433,7 @@ export default function PepperAssist() {
                   </select>
                 </label>
                 {error && <div style={s.err}>{error}</div>}
-                <button type="button" style={s.cta} onClick={() => {
+                <button type="button" className="pa-cta" style={s.cta} onClick={() => {
                   const v = validateBookingForm(form)
                   if (v) { setError(v); return }
                   setError(''); setStep(3)
@@ -455,7 +455,7 @@ export default function PepperAssist() {
                   <div style={s.sumRow}><span style={s.sumLabel}>Window</span><span style={s.sumValue}>{form.window}</span></div>
                 </div>
                 {error && <div style={s.err}>{error}</div>}
-                <button type="button" style={s.cta} onClick={confirmBooking} disabled={sending}>{sending ? 'Sending…' : 'Confirm — book my visit'}</button>
+                <button type="button" className="pa-cta" style={s.cta} onClick={confirmBooking} disabled={sending}>{sending ? 'Sending…' : 'Confirm — book my visit'}</button>
                 <button type="button" style={s.ghost} onClick={() => { setError(''); setStep(2) }}>Back and edit</button>
                 <p style={s.note}>Nothing is dispatched or charged from here — a Service Setter calls to confirm the job, the window and the pricing first.</p>
               </>

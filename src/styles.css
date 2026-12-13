@@ -312,3 +312,19 @@ footer.site button:hover, footer.site a:hover { color: #fff; }
 .mt { margin-top: 1.2rem; }
 .mt-lg { margin-top: 2rem; }
 .stack { display: grid; gap: 1rem; }
+
+/* P-137 (D-117): Pepper Assist panel clearance — clear the page-scroll
+   rail (fixed right:6px, 32px wide, desktop only) and keep the primary
+   CTA on-screen at short desktop heights. Inline styles in
+   PepperAssist.tsx set the base geometry; these rules only offset it. */
+@media (min-width: 761px) {
+  .pa-panel { right: 48px !important; }
+}
+.pa-head, .pa-tabs { flex: none; }
+.pa-cta { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -6px 16px rgba(255,255,255,0.85); }
+@media (max-height: 820px) {
+  .pa-panel { top: 8px !important; bottom: 8px !important; max-height: calc(100dvh - 16px) !important; }
+  .pa-head { padding: 0.55rem 1rem 0.45rem !important; }
+  .pa-tabs { padding-top: 0.45rem !important; }
+  .pa-body { padding: 0.55rem 0.95rem 0.7rem !important; }
+}
