@@ -224,6 +224,7 @@ export default function App() {
               <span style={{minWidth:0}}><strong style={{display:'block',fontSize:20,lineHeight:1.25}}>▶ Fly Stream — Live Flyers</strong><span style={{display:'block',marginTop:4,color:'#dbe7ff',fontSize:14}}>Watch live flyers and offers from Top Speed family businesses.</span></span>
               <span style={{flex:'none',background:'#e5161a',color:'#fff',fontWeight:700,borderRadius:999,padding:'10px 16px'}}>Open Fly Stream</span></a>
           </section>
+          <div data-fly-rotation></div><script async src="https://speed-flyers-flyos.vercel.app/rotation-embed.js"></script>
           </>)}
       </main>
 
