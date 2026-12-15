@@ -30,6 +30,18 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/freezer-repair",
+      "destination": "/freezer-ice-maker-repair",
+      "permanent": true
+    },
+    {
+      "source": "/oven-repair",
+      "destination": "/oven-range-repair",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/services",
